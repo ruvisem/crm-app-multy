@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRM">
+<meta name="theme-color" content="#0b0d14">
+<title>CRM | ניהול לקוחות</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='36'%20fill='%234c6ef5'/%3E%3Ctext%20x='90'%20y='128'%20font-family='Arial,Helvetica,sans-serif'%20font-size='104'%20font-weight='700'%20fill='%23ffffff'%20text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='36'%20fill='%234c6ef5'/%3E%3Ctext%20x='90'%20y='128'%20font-family='Arial,Helvetica,sans-serif'%20font-size='104'%20font-weight='700'%20fill='%23ffffff'%20text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  /* Apply saved theme before first paint to avoid flash */
+  (function(){
+    try {
+      var t = localStorage.getItem('crm-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      var sc = localStorage.getItem('crm-sidebar-collapsed') === '1';
+      if (sc) document.documentElement.setAttribute('data-sidebar', 'collapsed');
+      var au = localStorage.getItem('crm-api-url');
+      if (au) document.documentElement.setAttribute('data-connected', '1');
+    } catch(e){}
+  })();
+</script>
+<style>
+/* ════════════════════════════════════════════════════════════════════════
+   THEME TOKENS
+   ════════════════════════════════════════════════════════════════════════ */
+:root,
+:root[data-theme="dark"] {
+  --bg: #0e0f13;
+  --bg-gradient: none;
+  --surface: #15161b;
+  --surface2: #1b1c22;
+  --surface3: #222329;
+  --surface-hover: #1e1f25;
+  --border: #26272e;
+  --border2: #34353d;
+  --text: #ededf0;
+  --text2: #8e8f99;
+  --text3: #5c5d66;
+  --accent: #4c6ef5;
+  --accent-hover: #5c7cfa;
+  --accent-text: #ffffff;
+  --accent-tint: rgba(76,110,245,0.14);
+  --accent-tint2: rgba(76,110,245,0.07);
+  --green: #4cb88a;
+  --green-tint: rgba(76,184,138,0.13);
+  --amber: #d9a441;
+  --amber-tint: rgba(217,164,65,0.13);
+  --red: #e0697a;
+  --red-tint: rgba(224,105,122,0.13);
+  --purple: #9c8cf0;
+  --purple-tint: rgba(156,140,240,0.13);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-lg: 0 12px 28px -8px rgba(0,0,0,0.5);
+  --overlay: rgba(8,9,12,0.6);
+  --scrollbar: #2a2b32;
+}
+:root[data-theme="light"] {
+  --bg: #fafafa;
+  --bg-gradient: none;
+  --surface: #ffffff;
+  --surface2: #f6f6f7;
+  --surface3: #efeff1;
+  --surface-hover: #f2f2f4;
+  --border: #e7e7ea;
+  --border2: #d6d7db;
+  --text: #1c1d21;
+  --text2: #6b6c75;
+  --text3: #9a9ba3;
+  --accent: #3d5cdb;
+  --accent-hover: #3450c4;
+  --accent-text: #ffffff;
+  --accent-tint: rgba(61,92,219,0.09);
+  --accent-tint2: rgba(61,92,219,0.05);
+  --green: #1f8a5f;
+  --green-tint: rgba(31,138,95,0.09);
+  --amber: #b1790a;
+  --amber-tint: rgba(177,121,10,0.09);
+  --red: #c9415a;
+  --red-tint: rgba(201,65,90,0.09);
+  --purple: #7155d3;
+  --purple-tint: rgba(113,85,211,0.09);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(20,20,30,0.04);
+  --shadow-lg: 0 12px 28px -10px rgba(20,20,30,0.12);
+  --overlay: rgba(20,20,28,0.4);
+  --scrollbar: #e2e2e6;
+}
+
+/* legacy var aliases used by inline-styled blocks (AI import etc) */
+:root {
+  --green-bg: var(--green-tint);
+  --amber-bg: var(--amber-tint);
+  --red-bg: var(--red-tint);
+  --purple-bg: var(--purple-tint);
+  --accent-light: var(--accent-tint);
+  --surface2-alias: var(--surface2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light dark; }
+body {
+  font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  background-image: var(--bg-gradient);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s ease, color .25s ease;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   LAYOUT
+   ════════════════════════════════════════════════════════════════════════ */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: 232px; min-width: 232px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transition: width .22s ease, min-width .22s ease;
+  z-index: 100; position: relative;
+}
+html[data-sidebar="collapsed"] .sidebar { width: 76px; min-width: 76px; }
+
+.main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 13px 24px;
+  display: flex; align-items: center; gap: 14px;
+  position: sticky; top: 0; z-index: 50;
+  flex-wrap: wrap;
+}
+.content { padding: 24px; flex: 1; animation: fadeUp .35s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes pop { 0% { transform: scale(.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes slideIn { from { transform: translateX(-24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes checkPop { 0% { transform: scale(0.5); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* ════════════════════════════════════════════════════════════════════════
+   SIDEBAR
+   ════════════════════════════════════════════════════════════════════════ */
+.sidebar-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; min-height: 32px;
+}
+.sidebar-logo .logo-mark {
+  width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.sidebar-logo .logo-text { overflow: hidden; transition: opacity .15s, width .2s; white-space: nowrap; }
+.sidebar-logo h1 { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+.sidebar-logo span { font-size: 11px; color: var(--text3); }
+html[data-sidebar="collapsed"] .sidebar-logo .logo-text { display: none; }
+html[data-sidebar="collapsed"] .sidebar-logo { justify-content: center; }
+
+.sidebar-collapse-btn {
+  position: absolute; top: 22px; left: -12px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text2); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 12px; z-index: 10;
+  transition: background .15s, color .15s, transform .2s;
+}
+.sidebar-collapse-btn:hover { color: var(--accent); background: var(--surface2); }
+html[data-sidebar="collapsed"] .sidebar-collapse-btn svg { transform: rotate(180deg); }
+
+.nav { padding: 14px 10px; flex: 1; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px; border-radius: var(--radius);
+  cursor: pointer; color: var(--text2);
+  font-size: 13px; font-weight: 500;
+  transition: background .15s, color .15s; margin-bottom: 3px;
+  border: none; background: none; width: 100%; text-align: right;
+  position: relative; white-space: nowrap; overflow: hidden;
+}
+.nav-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-item.active { background: var(--accent-tint); color: var(--accent); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-item .nav-label { transition: opacity .15s; }
+html[data-sidebar="collapsed"] .nav-item { justify-content: center; padding: 10px; }
+html[data-sidebar="collapsed"] .nav-item .nav-label,
+html[data-sidebar="collapsed"] .nav-item .nav-badge { display: none; }
+html[data-sidebar="collapsed"] .nav-item .icon { width: auto; }
+
+.nav-tooltip {
+  position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  background: var(--surface3); color: var(--text); padding: 6px 10px;
+  border-radius: 6px; font-size: 12px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 50;
+  border: 1px solid var(--border2);
+}
+html[data-sidebar="collapsed"] .nav-item:hover .nav-tooltip { opacity: 1; }
+
+.nav-badge {
+  margin-right: auto; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 1px 6px;
+  border-radius: 20px; min-width: 18px; text-align: center;
+}
+.sidebar-footer {
+  padding: 14px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 6px; cursor: pointer; position: relative;
+  width: 100%; height: 34px; overflow: hidden;
+}
+.theme-toggle .tt-thumb {
+  position: absolute; top: 3px; right: 3px; width: 28px; height: 26px;
+  background: var(--accent); border-radius: 16px; transition: transform .25s ease;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+}
+html[data-theme="light"] .theme-toggle .tt-thumb { transform: translateX(-32px); }
+.theme-toggle .tt-icons { display: flex; justify-content: space-between; width: 100%; padding: 0 8px; font-size: 12px; color: var(--text3); }
+html[data-sidebar="collapsed"] .theme-toggle { width: 34px; padding: 0; border-radius: 50%; }
+html[data-sidebar="collapsed"] .theme-toggle .tt-icons { display: none; }
+
+.sync-status { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 11px; color: var(--text3); }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; transition: background .2s; }
+.sync-dot.error { background: var(--red); }
+.sync-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+html[data-sidebar="collapsed"] .sync-status span { display: none; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   TOPBAR / BUTTONS / SEARCH
+   ════════════════════════════════════════════════════════════════════════ */
+.topbar h2 { font-size: 17px; font-weight: 700; flex: 1; letter-spacing: -0.2px; }
+.mobile-menu-btn { display: none; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; transition: transform .12s, background .15s, color .15s, border-color .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface-hover); }
+.btn-danger { background: var(--red-tint); color: var(--red); border: 1px solid transparent; }
+.btn-danger:hover { background: var(--red); color: #fff; }
+.btn-sm { padding: 6px 11px; font-size: 12px; }
+.btn-icon { padding: 7px 8px; border-radius: var(--radius-sm); }
+
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 13px;
+  flex: 1; max-width: 320px; transition: border-color .15s;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.search-box input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 13px; flex: 1; min-width: 0; font-family: inherit;
+}
+.search-box input::placeholder { color: var(--text3); }
+
+.filter-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.filter-bar select {
+  width: auto; padding: 8px 12px; font-size: 12px; min-width: 130px;
+}
+.sort-dir-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer; font-size: 13px; transition: transform .2s, color .15s;
+}
+.sort-dir-btn:hover { color: var(--accent); }
+.sort-dir-btn.desc svg { transform: rotate(180deg); }
+.filter-count { font-size: 12px; color: var(--text3); margin-right: auto; }
+
+.chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
+  cursor: pointer; transition: all .15s;
+}
+.chip:hover { color: var(--text); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   CARDS / STATS
+   ════════════════════════════════════════════════════════════════════════ */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+  box-shadow: var(--shadow); transition: border-color .2s;
+}
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px;
+  position: relative; overflow: hidden; box-shadow: var(--shadow);
+  transition: border-color .2s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.stat-card.blue .stat-icon { background: var(--accent-tint); color: var(--accent); }
+.stat-card.green .stat-icon { background: var(--green-tint); color: var(--green); }
+.stat-card.amber .stat-icon { background: var(--amber-tint); color: var(--amber); }
+.stat-card.purple .stat-icon { background: var(--purple-tint); color: var(--purple); }
+.stat-label { font-size: 11.5px; color: var(--text3); font-weight: 600; }
+.stat-value { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.stat-sub { font-size: 11.5px; color: var(--text2); }
+
+.section-title { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.loading { text-align: center; padding: 40px; color: var(--text3); }
+.loading::before {
+  content: ''; display: inline-block; width: 16px; height: 16px; margin-bottom: 8px;
+  border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   TABLE (desktop)
+   ════════════════════════════════════════════════════════════════════════ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: right; padding: 9px 14px;
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.3px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap; user-select: none;
+}
+th.sortable { cursor: pointer; transition: color .15s; }
+th.sortable:hover { color: var(--accent); }
+th .th-arrow { display: inline-block; margin-right: 4px; font-size: 9px; opacity: 0; transition: opacity .15s; }
+th.sorted .th-arrow { opacity: 1; color: var(--accent); }
+td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  color: var(--text); font-size: 13px; vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background .15s; animation: fadeIn .3s ease; }
+tbody tr:hover td { background: var(--surface-hover); cursor: pointer; }
+.td-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MOBILE CARD LISTS (clients / quotes on small screens)
+   ════════════════════════════════════════════════════════════════════════ */
+.mobile-cards { display: none; flex-direction: column; gap: 10px; }
+.mcard {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px 14px;
+  cursor: pointer; transition: border-color .15s;
+  animation: pop .25s ease;
+}
+.mcard:active { transform: scale(.985); }
+.mcard-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mcard-title { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcard-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.mcard-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); }
+.mcard-row b { color: var(--text3); font-weight: 600; min-width: 52px; font-size: 11px; }
+.mcard-row a { color: var(--accent); text-decoration: none; }
+.mcard-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   BADGES / AVATAR
+   ════════════════════════════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 9px; border-radius: var(--radius-sm);
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.badge-blue { background: var(--accent-tint); color: var(--accent); }
+.badge-green { background: var(--green-tint); color: var(--green); }
+.badge-amber { background: var(--amber-tint); color: var(--amber); }
+.badge-red { background: var(--red-tint); color: var(--red); }
+.badge-purple { background: var(--purple-tint); color: var(--purple); }
+.badge-gray { background: var(--surface3); color: var(--text2); }
+
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.av-blue { background: var(--accent-tint); color: var(--accent); }
+.av-green { background: var(--green-tint); color: var(--green); }
+.av-amber { background: var(--amber-tint); color: var(--amber); }
+.av-purple { background: var(--purple-tint); color: var(--purple); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   CONNECT SCREEN (per-user Sheets connection)
+   ════════════════════════════════════════════════════════════════════════ */
+.connect-screen {
+  position: fixed; inset: 0; z-index: 3000;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+html[data-connected="1"] .connect-screen { display: none; }
+.connect-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 420px; padding: 32px 28px; text-align: center;
+  animation: pop .25s ease;
+}
+.connect-logo {
+  width: 44px; height: 44px; border-radius: 11px; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  margin: 0 auto 14px;
+}
+.connect-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.connect-sub { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin-bottom: 18px; }
+.connect-error {
+  font-size: 12px; color: var(--red); background: var(--red-tint);
+  border-radius: var(--radius-sm); padding: 8px 10px; margin-top: 10px; text-align: right;
+}
+.connect-help { margin-top: 18px; text-align: right; font-size: 12px; color: var(--text2); }
+.connect-help summary { cursor: pointer; font-weight: 600; color: var(--accent); margin-bottom: 10px; outline: none; }
+.connect-help ol { padding-right: 18px; display: flex; flex-direction: column; gap: 7px; }
+.connect-help code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   PIPELINE
+   ════════════════════════════════════════════════════════════════════════ */
+.pipeline-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.pipeline { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+.pipeline-col {
+  min-width: 230px; flex: 1;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); display: flex; flex-direction: column;
+  box-shadow: var(--shadow);
+}
+.pipeline-col-header {
+  padding: 11px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.pipeline-col-header .stage-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pipeline-col-title { font-size: 11.5px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.3px; }
+.pipeline-col-count { margin-right: auto; font-size: 11px; color: var(--text3); background: var(--surface2); padding: 1px 8px; border-radius: var(--radius-sm); }
+.pipeline-cards { padding: 10px; display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 60px; transition: background-color .12s, box-shadow .12s; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.pipeline-cards.drag-over { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
+.deal-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 11px 12px; cursor: pointer;
+  transition: border-color .15s, opacity .15s, transform .15s; animation: pop .25s ease;
+}
+.deal-card:hover { border-color: var(--border2); }
+.deal-card.dragging { opacity: 0.4; }
+.deal-card[draggable="true"] { cursor: grab; }
+.deal-card-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.deal-card-client { font-size: 11.5px; color: var(--text2); margin-bottom: 9px; }
+.deal-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.deal-value { font-size: 12px; font-weight: 700; color: var(--green); }
+.deal-date { font-size: 11px; color: var(--text3); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MODAL
+   ════════════════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; background: var(--overlay);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); width: 100%; max-width: 540px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(16px) scale(.98); transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.modal-header h3 { font-size: 16px; font-weight: 700; }
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+  position: sticky; bottom: 0; background: var(--surface);
+}
+.close-btn {
+  background: none; border: none; color: var(--text2);
+  font-size: 20px; cursor: pointer; padding: 4px 8px; line-height: 1;
+  border-radius: 8px; transition: background .15s, color .15s;
+}
+.close-btn:hover { color: var(--text); background: var(--surface2); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   FORM
+   ════════════════════════════════════════════════════════════════════════ */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid.single { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.span2 { grid-column: span 2; }
+label { font-size: 12px; font-weight: 600; color: var(--text2); }
+input, select, textarea {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  color: var(--text); font-size: 13px; outline: none;
+  transition: border-color .15s, box-shadow .15s; font-family: inherit; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint2); }
+textarea { resize: vertical; min-height: 80px; }
+select option { background: var(--surface2); color: var(--text); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   REMINDERS
+   ════════════════════════════════════════════════════════════════════════ */
+.reminder-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  animation: fadeIn .3s ease;
+}
+.reminder-item:last-child { border-bottom: none; }
+.reminder-check {
+  width: 19px; height: 19px; border-radius: 50%;
+  border: 2px solid var(--border2); cursor: pointer;
+  flex-shrink: 0; margin-top: 2px; display: flex;
+  align-items: center; justify-content: center; transition: all .15s;
+}
+.reminder-check.done { background: var(--green); border-color: var(--green); }
+.reminder-check.done::after { content: '✓'; color: #fff; font-size: 11px; animation: checkPop .25s ease; }
+.reminder-info { flex: 1; min-width: 0; }
+.reminder-subject { font-size: 13px; font-weight: 600; color: var(--text); }
+.reminder-subject.done { text-decoration: line-through; color: var(--text3); }
+.reminder-meta { font-size: 11.5px; color: var(--text2); margin-top: 3px; }
+.reminder-overdue { color: var(--red); font-weight: 600; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   EMPTY / TOAST
+   ════════════════════════════════════════════════════════════════════════ */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .8; }
+.empty h3 { font-size: 15px; color: var(--text2); margin-bottom: 6px; }
+.empty p { font-size: 13px; }
+
+.toast-container { position: fixed; bottom: 24px; left: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; box-shadow: var(--shadow-lg); color: var(--text);
+  animation: slideIn .2s ease; max-width: 320px;
+}
+.toast.success { border-right: 3px solid var(--green); }
+.toast.error { border-right: 3px solid var(--red); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MOBILE NAV
+   ════════════════════════════════════════════════════════════════════════ */
+.mobile-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  z-index: 200;
+  flex-direction: row; justify-content: space-around;
+}
+.mobile-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 12px; cursor: pointer; border: none; background: none;
+  color: var(--text3); font-size: 10px; border-radius: var(--radius-sm);
+  transition: color .15s; position: relative;
+}
+.mobile-nav-item .mn-icon { font-size: 20px; transition: transform .15s; }
+.mobile-nav-item.active { color: var(--accent); }
+.mobile-nav-item.active .mn-icon { transform: translateY(-2px); }
+.mobile-badge {
+  position: absolute; top: 2px; right: 8px;
+  background: var(--red); color: #fff; font-size: 9px;
+  font-weight: 700; padding: 1px 4px; border-radius: 10px; min-width: 14px; text-align: center;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SECTIONS / MISC UTILITIES
+   ════════════════════════════════════════════════════════════════════════ */
+.section { display: none; }
+.section.active { display: block; }
+.flex { display: flex; }
+.gap8 { gap: 8px; }
+.gap12 { gap: 12px; }
+.items-center { align-items: center; }
+.ml-auto { margin-right: auto; }
+.mb16 { margin-bottom: 16px; }
+.mb24 { margin-bottom: 24px; }
+.text-muted { color: var(--text2); }
+.text-small { font-size: 12px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  .table-wrap { display: none; }
+  .mobile-cards { display: flex; }
+}
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+  .content { padding: 16px; padding-bottom: 84px; }
+  .topbar { padding: 12px 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.span2 { grid-column: span 1; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .pipeline { flex-direction: column; }
+  .pipeline-col { min-width: unset; }
+  .filter-bar select { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body>
+<!-- CONNECT SCREEN: gates the app until a user-specific Apps Script URL is provided -->
+<div class="connect-screen" id="connect-screen">
+  <div class="connect-card">
+    <div class="connect-logo">📋</div>
+    <h2>חיבור ל-Google Sheets שלך</h2>
+    <p class="connect-sub">כל משתמש מתחבר לקובץ Sheets פרטי משלו. הדביקי כאן את כתובת ה-Web App שקיבלת מהעותק שלך של הסקריפט (מסתיימת ב-<code>/exec</code>).</p>
+    <input type="text" id="connect-url-input" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" style="text-align:left;" onkeydown="if(event.key==='Enter')connectSheet()">
+    <div class="connect-error" id="connect-error" style="display:none"></div>
+    <button class="btn btn-primary" id="connect-btn" onclick="connectSheet()" style="width:100%; justify-content:center; margin-top:12px;">התחבר</button>
+    <details class="connect-help">
+      <summary>אין לי כתובת עדיין — איך משיגים?</summary>
+      <ol>
+        <li>עשי <b>File → Make a copy</b> לקובץ ה-Sheets התבנית שקיבלת, לתוך חשבון הגוגל שלך.</li>
+        <li>בעותק שלך: <b>Extensions → Apps Script</b>.</li>
+        <li><b>Deploy → New deployment</b> → סוג: <b>Web app</b> → Execute as: <b>Me</b> → Who has access: <b>Anyone</b> → <b>Deploy</b>.</li>
+        <li>העתיקי את הכתובת שמסתיימת ב-<code>/exec</code> והדביקי אותה כאן.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="כיווץ/הרחבה">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="sidebar-logo">
+      <div class="logo-mark">📋</div>
+      <div class="logo-text">
+        <h1>CRM</h1>
+        <span>ניהול לקוחות ועסקאות</span>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-item active" onclick="goTo('dashboard')">
+        <span class="icon">🏠</span> <span class="nav-label">דשבורד</span>
+        <span class="nav-tooltip">דשבורד</span>
+      </button>
+      <button class="nav-item" onclick="goTo('clients')">
+        <span class="icon">👥</span> <span class="nav-label">לקוחות</span>
+        <span class="nav-tooltip">לקוחות</span>
+      </button>
+      <button class="nav-item" onclick="goTo('deals')">
+        <span class="icon">🎯</span> <span class="nav-label">עסקאות</span>
+        <span class="nav-tooltip">עסקאות</span>
+      </button>
+      <button class="nav-item" onclick="goTo('quotes')">
+        <span class="icon">📄</span> <span class="nav-label">הצעות מחיר</span>
+        <span class="nav-tooltip">הצעות מחיר</span>
+      </button>
+      <button class="nav-item" id="nav-reminders" onclick="goTo('reminders')">
+        <span class="icon">🔔</span> <span class="nav-label">תזכורות</span>
+        <span class="nav-badge" id="reminder-badge" style="display:none">0</span>
+        <span class="nav-tooltip">תזכורות</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" onclick="toggleTheme()" title="החלף מצב תאורה">
+        <div class="tt-icons"><span>☀️</span><span>🌙</span></div>
+        <div class="tt-thumb" id="tt-thumb">🌙</div>
+      </button>
+      <div class="sync-status">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-text">מחובר · Google Sheets</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center;" onclick="disconnectSheet()" title="התחבר לקובץ Sheets אחר">🔌 החלף Sheets</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">דשבורד</h2>
+      <div class="search-box" id="search-wrap" style="display:none">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="חיפוש..." oninput="onSearch(this.value)">
+      </div>
+      <button class="btn btn-ghost" id="import-btn" style="display:none" onclick="openImportModal()" title="ייבוא הצעת מחיר">
+        📄 ייבוא PDF
+      </button>
+      <button class="btn btn-primary" id="add-btn" style="display:none" onclick="openAddModal()">
+        <span>+</span> <span id="add-btn-label">הוסף</span>
+      </button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="section-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-label">לקוחות</div><div class="stat-value" id="stat-clients">—</div><div class="stat-sub">סה"כ</div></div>
+          <div class="stat-card green"><div class="stat-icon">🎯</div><div class="stat-label">עסקאות פתוחות</div><div class="stat-value" id="stat-deals">—</div><div class="stat-sub">בתהליך</div></div>
+          <div class="stat-card amber"><div class="stat-icon">📄</div><div class="stat-label">הצעות מחיר</div><div class="stat-value" id="stat-quotes">—</div><div class="stat-sub">נשלחו</div></div>
+          <div class="stat-card purple"><div class="stat-icon">🔔</div><div class="stat-label">תזכורות</div><div class="stat-value" id="stat-reminders">—</div><div class="stat-sub">להיום</div></div>
+        </div>
+        <div class="dash-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="card">
+            <div class="section-title">🔔 תזכורות קרובות</div>
+            <div id="dash-reminders"><div class="loading">טוען...</div></div>
+          </div>
+          <div class="card">
+            <div class="section-title">🎯 עסקאות אחרונות</div>
+            <div id="dash-deals"><div class="loading">טוען...</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="section-title">📊 פייפליין מהיר</div>
+          <div id="dash-pipeline"></div>
+        </div>
+      </div>
+
+      <!-- CLIENTS -->
+      <div class="section" id="section-clients">
+        <div class="filter-bar">
+          <select id="client-type-filter" onchange="setClientFilter()">
+            <option value="">כל הסוגים</option>
+          </select>
+          <select id="client-sort-key" onchange="setClientFilter()">
+            <option value="שם">מיון: שם</option>
+            <option value="חברה">מיון: חברה</option>
+            <option value="סוג">מיון: סוג</option>
+          </select>
+          <button class="sort-dir-btn" id="client-sort-dir" onclick="toggleClientSortDir()" title="כיוון מיון">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+          </button>
+          <span class="filter-count" id="client-count"></span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="clients-table">
+              <thead><tr>
+                <th>שם</th><th>טלפון</th><th>מייל</th><th>סוג</th><th>חברה</th><th></th>
+              </tr></thead>
+              <tbody id="clients-body"><tr><td colspan="6"><div class="loading">טוען...</div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="clients-cards"></div>
+      </div>
+
+      <!-- DEALS PIPELINE -->
+      <div class="section" id="section-deals">
+        <div class="pipeline-toolbar">
+          <select id="deal-sort-key" onchange="setDealSort()">
+            <option value="ערך משוער">מיון: ערך משוער</option>
+            <option value="תאריך פתיחה">מיון: תאריך פתיחה</option>
+          </select>
+          <button class="sort-dir-btn" id="deal-sort-dir" onclick="toggleDealSortDir()" title="כיוון מיון">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+          </button>
+        </div>
+        <div class="pipeline" id="pipeline-board"></div>
+      </div>
+
+      <!-- QUOTES -->
+      <div class="section" id="section-quotes">
+        <div class="filter-bar">
+          <select id="quote-status-filter" onchange="setQuoteFilter()">
+            <option value="">כל הסטטוסים</option>
+          </select>
+          <select id="quote-sort-key" onchange="setQuoteFilter()">
+            <option value="תאריך">מיון: תאריך</option>
+            <option value="סכום">מיון: סכום</option>
+            <option value="מספר הצעה">מיון: מספר הצעה</option>
+          </select>
+          <button class="sort-dir-btn" id="quote-sort-dir" onclick="toggleQuoteSortDir()" title="כיוון מיון">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+          </button>
+          <span class="filter-count" id="quote-count"></span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="quotes-table">
+              <thead><tr>
+                <th>מספר הצעה</th><th>לקוח</th><th>סכום</th><th>מע"מ</th><th>סטטוס</th><th>תאריך</th><th></th>
+              </tr></thead>
+              <tbody id="quotes-body"><tr><td colspan="7"><div class="loading">טוען...</div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="quotes-cards"></div>
+      </div>
+
+      <!-- REMINDERS -->
+      <div class="section" id="section-reminders">
+        <div class="filter-bar">
+          <div class="chip-group" id="reminder-filter-chips">
+            <button class="chip active" data-f="all" onclick="setReminderFilter('all')">הכל</button>
+            <button class="chip" data-f="open" onclick="setReminderFilter('open')">פתוחות</button>
+            <button class="chip" data-f="overdue" onclick="setReminderFilter('overdue')">באיחור</button>
+            <button class="chip" data-f="done" onclick="setReminderFilter('done')">הושלמו</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="reminders-list"><div class="loading">טוען...</div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <button class="mobile-nav-item active" onclick="goTo('dashboard')"><span class="mn-icon">🏠</span>דשבורד</button>
+  <button class="mobile-nav-item" onclick="goTo('clients')"><span class="mn-icon">👥</span>לקוחות</button>
+  <button class="mobile-nav-item" onclick="goTo('deals')"><span class="mn-icon">🎯</span>עסקאות</button>
+  <button class="mobile-nav-item" onclick="goTo('quotes')"><span class="mn-icon">📄</span>הצעות</button>
+  <button class="mobile-nav-item" id="mn-reminders" onclick="goTo('reminders')">
+    <span class="mn-icon">🔔</span>תזכורות
+    <span class="mobile-badge" id="mn-badge" style="display:none">0</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">כותרת</h3>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+      <button class="btn btn-primary" id="modal-save" onclick="saveModal()">שמור</button>
+    </div>
+  </div>
+</div>
+<script>
+// ─── CONFIG ─────────────────────────────────────────────────────────────────
+// Each user connects to their own Apps Script Web App URL (per-tenant), stored locally.
+let API_URL = '';
+try { API_URL = localStorage.getItem('crm-api-url') || ''; } catch(e) {}
+
+async function connectSheet() {
+  const input = document.getElementById('connect-url-input');
+  const errEl = document.getElementById('connect-error');
+  const btn = document.getElementById('connect-btn');
+  const url = input.value.trim();
+  errEl.style.display = 'none';
+
+  if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) {
+    errEl.textContent = 'יש להדביק כתובת תקינה שמתחילה ב-https://script.google.com/macros/s/ ומסתיימת ב-/exec';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'בודק חיבור...';
+  try {
+    const res = await fetch(url + '?action=setup');
+    const data = await res.json();
+    if (data && data.error) throw new Error(data.error);
+    API_URL = url;
+    try { localStorage.setItem('crm-api-url', url); } catch(e) {}
+    document.documentElement.setAttribute('data-connected', '1');
+    btn.disabled = false; btn.textContent = 'התחבר';
+    await loadAll();
+    showToast('✓ התחברת בהצלחה ל-Google Sheets', 'success');
+  } catch (e) {
+    errEl.textContent = 'לא הצלחנו להתחבר: ' + e.message + '. בדקי שהכתובת נכונה ושב-Deploy נבחר "Who has access: Anyone".';
+    errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'התחבר';
+  }
+}
+
+function disconnectSheet() {
+  if (!confirm('להתנתק ולהזין כתובת Sheets אחרת? (הנתונים בקובץ הנוכחי לא יימחקו, רק יוסתרו מהמסך הזה)')) return;
+  try { localStorage.removeItem('crm-api-url'); } catch(e) {}
+  document.documentElement.removeAttribute('data-connected');
+  API_URL = '';
+  const input = document.getElementById('connect-url-input');
+  if (input) input.value = '';
+  const errEl = document.getElementById('connect-error');
+  if (errEl) errEl.style.display = 'none';
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  clients: [], deals: [], quotes: [], reminders: [],
+  currentPage: 'dashboard', searchQ: '', editingId: null, modalType: null,
+  clientFilter: { type: '', sortKey: 'שם', sortDir: 'asc' },
+  quoteFilter: { status: '', sortKey: 'תאריך', sortDir: 'desc' },
+  dealSort: { key: 'ערך משוער', dir: 'desc' },
+  reminderFilter: 'all'
+};
+
+// ─── THEME / SIDEBAR ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('crm-theme', next); } catch(e){}
+}
+
+function toggleSidebar() {
+  const collapsed = document.documentElement.getAttribute('data-sidebar') === 'collapsed';
+  if (collapsed) document.documentElement.removeAttribute('data-sidebar');
+  else document.documentElement.setAttribute('data-sidebar', 'collapsed');
+  try { localStorage.setItem('crm-sidebar-collapsed', collapsed ? '0' : '1'); } catch(e){}
+}
+
+// ─── API ─────────────────────────────────────────────────────────────────────
+async function api(params) {
+  setSyncStatus('loading');
+  try {
+    const qs = Object.entries(params).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const res = await fetch(API_URL + '?' + qs);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    setSyncStatus('ok');
+    return data;
+  } catch(e) {
+    setSyncStatus('error');
+    throw e;
+  }
+}
+
+async function loadAll() {
+  try {
+    // Setup sheets first time
+    await api({ action: 'setup' });
+    const [clients, deals, quotes, reminders] = await Promise.all([
+      api({ action: 'getClients' }),
+      api({ action: 'getDeals' }),
+      api({ action: 'getQuotes' }),
+      api({ action: 'getReminders' })
+    ]);
+    state.clients = Array.isArray(clients) ? clients : [];
+    state.deals = Array.isArray(deals) ? deals : [];
+    state.quotes = Array.isArray(quotes) ? quotes : [];
+    state.reminders = Array.isArray(reminders) ? reminders : [];
+    populateFilterOptions();
+    renderAll();
+  } catch(e) {
+    showToast('שגיאה בחיבור: ' + e.message, 'error');
+  }
+}
+
+// ─── SYNC STATUS ─────────────────────────────────────────────────────────────
+function setSyncStatus(s) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot' + (s === 'error' ? ' error' : s === 'loading' ? ' loading' : '');
+  txt.textContent = (s === 'ok' ? 'מחובר' : s === 'loading' ? 'מסנכרן...' : 'שגיאת חיבור') + ' · Google Sheets';
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function goTo(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { if(n.textContent.trim().includes(pageLabel(page))) n.classList.add('active'); });
+  document.querySelectorAll('.mobile-nav-item').forEach(n => { if(n.getAttribute('onclick').includes(page)) n.classList.add('active'); });
+  document.getElementById('page-title').textContent = pageLabel(page);
+
+  const showSearch = ['clients','quotes'].includes(page);
+  const showAdd = ['clients','deals','quotes','reminders'].includes(page);
+  const showImport = page === 'quotes';
+  document.getElementById('search-wrap').style.display = showSearch ? 'flex' : 'none';
+  document.getElementById('add-btn').style.display = showAdd ? '' : 'none';
+  document.getElementById('import-btn').style.display = showImport ? '' : 'none';
+  document.getElementById('add-btn-label').textContent = pageLabel(page).split(' ')[0];
+  document.getElementById('search-input').value = '';
+  state.searchQ = '';
+  renderPage(page);
+}
+
+function pageLabel(p) {
+  return { dashboard: 'דשבורד', clients: 'לקוחות', deals: 'עסקאות', quotes: 'הצעות מחיר', reminders: 'תזכורות' }[p] || p;
+}
+</script>
+<script>
+// ─── SORT / FILTER HELPERS ───────────────────────────────────────────────────
+function parseFlexDate(s) {
+  if (!s) return new Date(0);
+  s = String(s);
+  if (s.includes('/')) { const [d,m,y] = s.split('/'); return new Date(+y, +m-1, +d); }
+  if (s.includes('-')) { const p = s.split('-'); if (p[0].length === 4) return new Date(+p[0], +p[1]-1, +p[2]); }
+  const d = new Date(s);
+  return isNaN(d) ? new Date(0) : d;
+}
+
+function sortList(list, key, dir, type) {
+  const arr = [...list];
+  arr.sort((a,b) => {
+    let av = a[key], bv = b[key];
+    if (type === 'number') { av = parseFloat(av)||0; bv = parseFloat(bv)||0; }
+    else if (type === 'date') { av = parseFlexDate(av); bv = parseFlexDate(bv); }
+    else { av = (av||'').toString().toLowerCase(); bv = (bv||'').toString().toLowerCase(); }
+    if (av < bv) return dir === 'asc' ? -1 : 1;
+    if (av > bv) return dir === 'asc' ? 1 : -1;
+    return 0;
+  });
+  return arr;
+}
+
+function populateFilterOptions() {
+  // client type filter options
+  const types = [...new Set(state.clients.map(c => c['סוג']).filter(Boolean))];
+  const ctSel = document.getElementById('client-type-filter');
+  const curCT = ctSel.value;
+  ctSel.innerHTML = '<option value="">כל הסוגים</option>' + types.map(t => `<option value="${t}">${t}</option>`).join('');
+  ctSel.value = curCT;
+
+  // quote status filter options
+  const statuses = [...new Set(state.quotes.map(q => q['סטטוס']).filter(Boolean))];
+  const qsSel = document.getElementById('quote-status-filter');
+  const curQS = qsSel.value;
+  qsSel.innerHTML = '<option value="">כל הסטטוסים</option>' + statuses.map(s => `<option value="${s}">${s}</option>`).join('');
+  qsSel.value = curQS;
+}
+
+function setClientFilter() {
+  state.clientFilter.type = document.getElementById('client-type-filter').value;
+  state.clientFilter.sortKey = document.getElementById('client-sort-key').value;
+  renderClients();
+}
+function toggleClientSortDir() {
+  state.clientFilter.sortDir = state.clientFilter.sortDir === 'asc' ? 'desc' : 'asc';
+  document.getElementById('client-sort-dir').classList.toggle('desc', state.clientFilter.sortDir === 'desc');
+  renderClients();
+}
+function setQuoteFilter() {
+  state.quoteFilter.status = document.getElementById('quote-status-filter').value;
+  state.quoteFilter.sortKey = document.getElementById('quote-sort-key').value;
+  renderQuotes();
+}
+function toggleQuoteSortDir() {
+  state.quoteFilter.sortDir = state.quoteFilter.sortDir === 'asc' ? 'desc' : 'asc';
+  document.getElementById('quote-sort-dir').classList.toggle('desc', state.quoteFilter.sortDir === 'desc');
+  renderQuotes();
+}
+function setDealSort() {
+  state.dealSort.key = document.getElementById('deal-sort-key').value;
+  renderDeals();
+}
+function toggleDealSortDir() {
+  state.dealSort.dir = state.dealSort.dir === 'asc' ? 'desc' : 'asc';
+  document.getElementById('deal-sort-dir').classList.toggle('desc', state.dealSort.dir === 'desc');
+  renderDeals();
+}
+function setReminderFilter(f) {
+  state.reminderFilter = f;
+  document.querySelectorAll('#reminder-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderReminders();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderDashboard();
+  renderClients();
+  renderDeals();
+  renderQuotes();
+  renderReminders();
+  updateBadges();
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'clients') renderClients();
+  else if (page === 'deals') renderDeals();
+  else if (page === 'quotes') renderQuotes();
+  else if (page === 'reminders') renderReminders();
+}
+
+function onSearch(q) {
+  state.searchQ = q.toLowerCase();
+  renderPage(state.currentPage);
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const openDeals = state.deals.filter(d => !['סגור-זכה','סגור-הפסיד'].includes(d['שלב']));
+  const sentQuotes = state.quotes.filter(q => q['סטטוס'] === 'נשלחה');
+  const today = new Date().toLocaleDateString('he-IL');
+  const todayReminders = state.reminders.filter(r => r['תאריך'] === today && !r['הושלם']);
+
+  document.getElementById('stat-clients').textContent = state.clients.length;
+  document.getElementById('stat-deals').textContent = openDeals.length;
+  document.getElementById('stat-quotes').textContent = sentQuotes.length;
+  document.getElementById('stat-reminders').textContent = todayReminders.length;
+
+  // Upcoming reminders
+  const upcoming = state.reminders
+    .filter(r => !r['הושלם'])
+    .sort((a,b) => new Date(a['תאריך']) - new Date(b['תאריך']))
+    .slice(0, 5);
+
+  const dashR = document.getElementById('dash-reminders');
+  if (!upcoming.length) {
+    dashR.innerHTML = '<div class="empty"><div class="empty-icon">✅</div><p>אין תזכורות פתוחות</p></div>';
+  } else {
+    dashR.innerHTML = upcoming.map(r => {
+      const client = getClientName(r['לקוח ID']);
+      const overdue = isOverdue(r['תאריך']);
+      return `<div class="reminder-item" onclick="goTo('reminders')">
+        <div class="reminder-check ${r['הושלם'] ? 'done' : ''}"></div>
+        <div class="reminder-info">
+          <div class="reminder-subject">${r['נושא']}</div>
+          <div class="reminder-meta ${overdue ? 'reminder-overdue' : ''}">
+            ${r['תאריך']}${r['שעה'] ? ' ' + r['שעה'] : ''} · ${client}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recent deals
+  const recentDeals = [...state.deals].reverse().slice(0, 5);
+  const dashD = document.getElementById('dash-deals');
+  if (!recentDeals.length) {
+    dashD.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><p>אין עסקאות עדיין</p></div>';
+  } else {
+    dashD.innerHTML = recentDeals.map(d => `
+      <div class="reminder-item" onclick="goTo('deals')">
+        <div class="reminder-info">
+          <div class="reminder-subject">${d['שם עסקה']}</div>
+          <div class="reminder-meta">${getClientName(d['לקוח ID'])} · <span style="color:var(--green)">${fmtMoney(d['ערך משוער'])}</span></div>
+        </div>
+        ${stageBadge(d['שלב'])}
+      </div>`).join('');
+  }
+
+  // Mini pipeline
+  const stages = STAGES.map(s => ({
+    ...s, deals: state.deals.filter(d => d['שלב'] === s.name)
+  }));
+  document.getElementById('dash-pipeline').innerHTML = `
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      ${stages.map(s => `
+        <div style="flex:1; min-width:100px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:20px; margin-bottom:4px;">${s.emoji}</div>
+          <div style="font-size:18px; font-weight:700;">${s.deals.length}</div>
+          <div style="font-size:11px; color:var(--text3);">${s.name}</div>
+        </div>`).join('')}
+    </div>`;
+}
+</script>
+<script>
+// ─── CLIENTS ─────────────────────────────────────────────────────────────────
+function renderClients() {
+  let list = state.clients;
+  if (state.searchQ) list = list.filter(c =>
+    [c['שם'],c['טלפון'],c['מייל'],c['חברה']].some(v => v && String(v).toLowerCase().includes(state.searchQ))
+  );
+  if (state.clientFilter.type) list = list.filter(c => c['סוג'] === state.clientFilter.type);
+  list = sortList(list, state.clientFilter.sortKey, state.clientFilter.sortDir, 'text');
+
+  document.getElementById('client-count').textContent = `${list.length} לקוחות`;
+
+  const tbody = document.getElementById('clients-body');
+  const cardsWrap = document.getElementById('clients-cards');
+  const colors = ['av-blue','av-green','av-amber','av-purple'];
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">👥</div><h3>אין לקוחות</h3><p>נסה לשנות את הסינון או הוסף לקוח חדש</p></div></td></tr>`;
+    cardsWrap.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><h3>אין לקוחות</h3><p>נסה לשנות את הסינון או הוסף לקוח חדש</p></div>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((c, i) => `
+    <tr onclick="editClient('${c['ID']}')">
+      <td><div class="flex items-center gap8">
+        <div class="avatar ${colors[i%4]}">${initials(c['שם'])}</div>
+        <strong>${c['שם']}</strong>
+      </div></td>
+      <td>${c['טלפון'] ? `<a href="tel:${c['טלפון']}" style="color:var(--accent); text-decoration:none;" onclick="event.stopPropagation()">${c['טלפון']}</a>` : '—'}</td>
+      <td>${c['מייל'] || '—'}</td>
+      <td>${typeBadge(c['סוג'])}</td>
+      <td>${c['חברה'] || '—'}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" title="עריכה" onclick="event.stopPropagation();editClient('${c['ID']}')">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" title="מחיקה" onclick="event.stopPropagation();deleteItem('client','${c['ID']}')">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+
+  cardsWrap.innerHTML = list.map((c, i) => `
+    <div class="mcard" onclick="editClient('${c['ID']}')">
+      <div class="mcard-top">
+        <div class="avatar ${colors[i%4]}">${initials(c['שם'])}</div>
+        <div class="mcard-title">${c['שם']}</div>
+        ${typeBadge(c['סוג'])}
+      </div>
+      <div class="mcard-rows">
+        ${c['טלפון'] ? `<div class="mcard-row"><b>טלפון</b><a href="tel:${c['טלפון']}" onclick="event.stopPropagation()">${c['טלפון']}</a></div>` : ''}
+        ${c['מייל'] ? `<div class="mcard-row"><b>מייל</b><span>${c['מייל']}</span></div>` : ''}
+        ${c['חברה'] ? `<div class="mcard-row"><b>חברה</b><span>${c['חברה']}</span></div>` : ''}
+      </div>
+      <div class="mcard-footer">
+        <span class="text-small text-muted">הקש לפרטים</span>
+        <div class="td-actions">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();editClient('${c['ID']}')">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteItem('client','${c['ID']}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── DEALS ───────────────────────────────────────────────────────────────────
+const STAGES = [
+  { name: 'ליד', color: '#8b8d97', emoji: '📨' },
+  { name: 'פגישה', color: '#4c6ef5', emoji: '🤝' },
+  { name: 'הצעת מחיר', color: '#d9a441', emoji: '📄' },
+  { name: 'משא ומתן', color: '#9c8cf0', emoji: '⚖️' },
+  { name: 'סגור-זכה', color: '#4cb88a', emoji: '🏆' },
+  { name: 'סגור-הפסיד', color: '#e0697a', emoji: '❌' },
+];
+
+function renderDeals() {
+  const board = document.getElementById('pipeline-board');
+  const sortType = state.dealSort.key === 'ערך משוער' ? 'number' : 'date';
+  board.innerHTML = STAGES.map(stage => {
+    let deals = state.deals.filter(d => d['שלב'] === stage.name);
+    deals = sortList(deals, state.dealSort.key, state.dealSort.dir, sortType);
+    return `
+      <div class="pipeline-col">
+        <div class="pipeline-col-header">
+          <span style="font-size:16px">${stage.emoji}</span>
+          <div class="stage-dot" style="background:${stage.color};"></div>
+          <span class="pipeline-col-title">${stage.name}</span>
+          <span class="pipeline-col-count">${deals.length}</span>
+        </div>
+        <div class="pipeline-cards" data-stage="${stage.name}"
+             ondragover="dealDragOver(event)"
+             ondragleave="dealDragLeave(event)"
+             ondrop="dealDrop(event,'${stage.name}')">
+          ${deals.length ? deals.map(d => `
+            <div class="deal-card" draggable="true"
+                 ondragstart="dealDragStart(event,'${d['ID']}')"
+                 ondragend="dealDragEnd(event)"
+                 onclick="editDeal('${d['ID']}')">
+              <div class="deal-card-name">${d['שם עסקה']}</div>
+              <div class="deal-card-client">👤 ${getClientName(d['לקוח ID'])}</div>
+              <div class="deal-card-footer">
+                <span class="deal-value">${fmtMoney(d['ערך משוער'])}</span>
+                <span class="deal-date">${d['תאריך פתיחה'] || ''}</span>
+              </div>
+            </div>`).join('') : '<div style="padding:8px; text-align:center; color:var(--text3); font-size:12px;">ריק</div>'}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ─── DRAG & DROP (PIPELINE) ────────────────────────────────────────────────────
+let draggedDealId = null;
+
+function dealDragStart(e, id) {
+  draggedDealId = id;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', id); } catch (_) {}
+  setTimeout(() => e.target.classList.add('dragging'), 0);
+}
+
+function dealDragEnd(e) {
+  e.target.classList.remove('dragging');
+  draggedDealId = null;
+  document.querySelectorAll('.pipeline-cards.drag-over').forEach(el => el.classList.remove('drag-over'));
+}
+
+function dealDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function dealDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+async function dealDrop(e, stageName) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const id = draggedDealId || e.dataTransfer.getData('text/plain');
+  draggedDealId = null;
+  if (!id) return;
+  await moveDealToStage(id, stageName);
+}
+
+async function moveDealToStage(id, stageName) {
+  const d = state.deals.find(x => x['ID'] === id);
+  if (!d || d['שלב'] === stageName) return;
+  const prevStage = d['שלב'];
+  d['שלב'] = stageName;
+  renderDeals();
+  renderDashboard();
+  try {
+    await api({
+      action: 'updateDeal', id,
+      name: d['שם עסקה'], clientId: d['לקוח ID'], stage: stageName,
+      value: d['ערך משוער'], closeDate: d['תאריך סגירה משוער'], notes: d['הערות'] || ''
+    });
+    showToast(`הועבר לשלב "${stageName}" ✓`, 'success');
+  } catch (err) {
+    d['שלב'] = prevStage;
+    renderDeals();
+    renderDashboard();
+    showToast('שגיאה בהעברת השלב', 'error');
+  }
+}
+
+// ─── QUOTES ──────────────────────────────────────────────────────────────────
+function renderQuotes() {
+  let list = state.quotes;
+  if (state.searchQ) list = list.filter(q =>
+    [q['מספר הצעה'], getClientName(q['לקוח ID'])].some(v => v && String(v).toLowerCase().includes(state.searchQ))
+  );
+  if (state.quoteFilter.status) list = list.filter(q => q['סטטוס'] === state.quoteFilter.status);
+  const qSortType = state.quoteFilter.sortKey === 'סכום' ? 'number' : state.quoteFilter.sortKey === 'תאריך' ? 'date' : 'text';
+  list = sortList(list, state.quoteFilter.sortKey, state.quoteFilter.sortDir, qSortType);
+
+  document.getElementById('quote-count').textContent = `${list.length} הצעות`;
+
+  const tbody = document.getElementById('quotes-body');
+  const cardsWrap = document.getElementById('quotes-cards');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📄</div><h3>אין הצעות מחיר</h3></div></td></tr>`;
+    cardsWrap.innerHTML = `<div class="empty"><div class="empty-icon">📄</div><h3>אין הצעות מחיר</h3></div>`;
+    return;
+  }
+
+  const rows = list.map(q => {
+    const amt = parseFloat(q['סכום']) || 0;
+    const vat = q['מע"מ'] === 'true' || q['מע"מ'] === true;
+    return { q, amt, vat };
+  });
+
+  tbody.innerHTML = rows.map(({q, amt, vat}) => `<tr onclick="editQuote('${q['ID']}')">
+      <td><strong style="color:var(--accent)">${q['מספר הצעה']}</strong></td>
+      <td>${getClientName(q['לקוח ID'])}</td>
+      <td>${fmtMoney(amt)}</td>
+      <td>${vat ? '<span class="badge badge-blue">כולל</span>' : '<span class="badge badge-gray">לא</span>'}</td>
+      <td>${quoteStatusBadge(q['סטטוס'])}</td>
+      <td>${q['תאריך'] || '—'}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();editQuote('${q['ID']}')">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteItem('quote','${q['ID']}')">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+
+  cardsWrap.innerHTML = rows.map(({q, amt, vat}) => `
+    <div class="mcard" onclick="editQuote('${q['ID']}')">
+      <div class="mcard-top">
+        <div class="mcard-title" style="color:var(--accent); font-weight:800;">${q['מספר הצעה']}</div>
+        ${quoteStatusBadge(q['סטטוס'])}
+      </div>
+      <div class="mcard-rows">
+        <div class="mcard-row"><b>לקוח</b><span>${getClientName(q['לקוח ID'])}</span></div>
+        <div class="mcard-row"><b>סכום</b><span>${fmtMoney(amt)} ${vat ? '· כולל מע"מ' : ''}</span></div>
+        <div class="mcard-row"><b>תאריך</b><span>${q['תאריך'] || '—'}</span></div>
+      </div>
+      <div class="mcard-footer">
+        <span class="text-small text-muted">הקש לפרטים</span>
+        <div class="td-actions">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();editQuote('${q['ID']}')">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteItem('quote','${q['ID']}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── REMINDERS ───────────────────────────────────────────────────────────────
+function renderReminders() {
+  let list = state.reminders;
+  const f = state.reminderFilter;
+  if (f === 'open') list = list.filter(r => !(r['הושלם'] === true || r['הושלם'] === 'true'));
+  else if (f === 'done') list = list.filter(r => r['הושלם'] === true || r['הושלם'] === 'true');
+  else if (f === 'overdue') list = list.filter(r => !(r['הושלם'] === true || r['הושלם'] === 'true') && isOverdue(r['תאריך']));
+
+  const sorted = [...list].sort((a,b) => {
+    if (a['הושלם'] !== b['הושלם']) return a['הושלם'] ? 1 : -1;
+    return new Date(a['תאריך']) - new Date(b['תאריך']);
+  });
+  const el = document.getElementById('reminders-list');
+  if (!sorted.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🔔</div><h3>אין תזכורות</h3></div>`;
+    return;
+  }
+  el.innerHTML = sorted.map(r => {
+    const client = getClientName(r['לקוח ID']);
+    const overdue = isOverdue(r['תאריך']) && !r['הושלם'];
+    const done = r['הושלם'] === true || r['הושלם'] === 'true';
+    return `<div class="reminder-item">
+      <div class="reminder-check ${done ? 'done' : ''}" onclick="toggleReminder('${r['ID']}')"></div>
+      <div class="reminder-info" onclick="editReminder('${r['ID']}')">
+        <div class="reminder-subject ${done ? 'done' : ''}">${r['נושא']}</div>
+        <div class="reminder-meta ${overdue ? 'reminder-overdue' : ''}">
+          📅 ${r['תאריך']}${r['שעה'] ? ' ⏰ ' + r['שעה'] : ''} · 👤 ${client}
+          ${overdue ? ' · <strong>באיחור!</strong>' : ''}
+        </div>
+        ${r['הערות'] ? `<div class="text-small text-muted" style="margin-top:4px">${r['הערות']}</div>` : ''}
+      </div>
+      <div class="td-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="editReminder('${r['ID']}')">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deleteItem('reminder','${r['ID']}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadges() {
+  const overdue = state.reminders.filter(r => {
+    const done = r['הושלם'] === true || r['הושלם'] === 'true';
+    return !done && isOverdue(r['תאריך']);
+  });
+  const count = overdue.length;
+  ['reminder-badge','mn-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = count; el.style.display = count ? '' : 'none'; }
+  });
+}
+</script>
+<script>
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function openModal(title, body, type, id = null) {
+  state.modalType = type;
+  state.editingId = id;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+    <button class="btn btn-primary" id="modal-save" onclick="saveModal()">שמור</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.querySelector('#modal input, #modal select'), 100);
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+  state.modalType = null; state.editingId = null;
+}
+
+function openAddModal() {
+  const p = state.currentPage;
+  if (p === 'clients') addClientModal();
+  else if (p === 'deals') addDealModal();
+  else if (p === 'quotes') addQuoteModal();
+  else if (p === 'reminders') addReminderModal();
+}
+
+// CLIENT MODAL
+function addClientModal(data = {}) {
+  const types = ['אינטגרטור AV','מוסד / רשות','יזם / קבלן','ספק','אחר'];
+  openModal(data['ID'] ? 'עריכת לקוח' : 'לקוח חדש', `
+    <div class="form-grid">
+      <div class="form-group"><label>שם מלא *</label><input id="f-name" value="${data['שם']||''}" placeholder="ישראל ישראלי"></div>
+      <div class="form-group"><label>חברה</label><input id="f-company" value="${data['חברה']||''}" placeholder="שם חברה"></div>
+      <div class="form-group"><label>טלפון</label><input id="f-phone" type="tel" value="${data['טלפון']||''}" placeholder="050-0000000"></div>
+      <div class="form-group"><label>מייל</label><input id="f-email" type="email" value="${data['מייל']||''}" placeholder="email@example.com"></div>
+      <div class="form-group"><label>סוג לקוח</label>
+        <select id="f-type">${types.map(t=>`<option ${(data['סוג']||'')==t?'selected':''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>כתובת</label><input id="f-address" value="${data['כתובת']||''}" placeholder="עיר, רחוב"></div>
+      <div class="form-group span2"><label>הערות</label><textarea id="f-notes">${data['הערות']||''}</textarea></div>
+    </div>`, 'client', data['ID'] || null);
+}
+
+function editClient(id) {
+  const c = state.clients.find(x => x['ID'] === id);
+  if (c) addClientModal(c);
+}
+
+// DEAL MODAL
+function addDealModal(data = {}) {
+  const clientOpts = state.clients.map(c => `<option value="${c['ID']}" ${data['לקוח ID']===c['ID']?'selected':''}>${c['שם']}</option>`).join('');
+  openModal(data['ID'] ? 'עריכת עסקה' : 'עסקה חדשה', `
+    <div class="form-grid">
+      <div class="form-group span2"><label>שם העסקה / פרויקט *</label><input id="f-name" value="${data['שם עסקה']||''}" placeholder="התקנת AV - אולם שמחות"></div>
+      <div class="form-group"><label>לקוח</label><select id="f-client"><option value="">-- בחר לקוח --</option>${clientOpts}</select></div>
+      <div class="form-group"><label>שלב</label>
+        <select id="f-stage">${STAGES.map(s=>`<option ${(data['שלב']||'ליד')===s.name?'selected':''}>${s.name}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>ערך משוער (₪)</label><input id="f-value" type="number" value="${data['ערך משוער']||''}" placeholder="0"></div>
+      <div class="form-group"><label>תאריך סגירה משוערת</label><input id="f-close" type="date" value="${data['תאריך סגירה משוער']||''}"></div>
+      <div class="form-group span2"><label>הערות</label><textarea id="f-notes">${data['הערות']||''}</textarea></div>
+    </div>`, 'deal', data['ID'] || null);
+}
+
+function editDeal(id) {
+  const d = state.deals.find(x => x['ID'] === id);
+  if (d) addDealModal(d);
+}
+
+// QUOTE MODAL
+function addQuoteModal(data = {}) {
+  const clientOpts = state.clients.map(c => `<option value="${c['ID']}" ${data['לקוח ID']===c['ID']?'selected':''}>${c['שם']}</option>`).join('');
+  const statuses = ['טיוטה','נשלחה','אושרה','נדחתה','פג תוקף'];
+  openModal(data['ID'] ? 'עריכת הצעת מחיר' : 'הצעת מחיר חדשה', `
+    <div class="form-grid">
+      <div class="form-group"><label>לקוח *</label><select id="f-client"><option value="">-- בחר --</option>${clientOpts}</select></div>
+      <div class="form-group"><label>סטטוס</label>
+        <select id="f-status">${statuses.map(s=>`<option ${(data['סטטוס']||'טיוטה')===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>סכום לפני מע"מ (₪) *</label><input id="f-amount" type="number" value="${data['סכום']||''}" placeholder="0"></div>
+      <div class="form-group"><label>מע"מ</label>
+        <select id="f-vat">
+          <option value="true" ${(data['מע"מ']==='true'||data['מע"מ']===true)?'selected':''}>כולל מע"מ 18%</option>
+          <option value="false" ${(data['מע"מ']==='false'||data['מע"מ']===false)?'selected':''}>ללא מע"מ</option>
+        </select>
+      </div>
+      <div class="form-group span2"><label>הערות</label><textarea id="f-notes">${data['הערות']||''}</textarea></div>
+    </div>`, 'quote', data['ID'] || null);
+}
+
+function editQuote(id) {
+  const q = state.quotes.find(x => x['ID'] === id);
+  if (q) addQuoteModal(q);
+}
+
+// REMINDER MODAL
+function addReminderModal(data = {}) {
+  const clientOpts = state.clients.map(c => `<option value="${c['ID']}" ${data['לקוח ID']===c['ID']?'selected':''}>${c['שם']}</option>`).join('');
+  openModal(data['ID'] ? 'עריכת תזכורת' : 'תזכורת חדשה', `
+    <div class="form-grid">
+      <div class="form-group span2"><label>נושא *</label><input id="f-subject" value="${data['נושא']||''}" placeholder="מה לעשות?"></div>
+      <div class="form-group"><label>לקוח</label><select id="f-client"><option value="">-- כללי --</option>${clientOpts}</select></div>
+      <div class="form-group"><label>תאריך *</label><input id="f-date" type="date" value="${data['תאריך']||todayISO()}"></div>
+      <div class="form-group"><label>שעה</label><input id="f-time" type="time" value="${data['שעה']||''}"></div>
+      <div class="form-group"></div>
+      <div class="form-group span2"><label>הערות</label><textarea id="f-notes">${data['הערות']||''}</textarea></div>
+    </div>`, 'reminder', data['ID'] || null);
+}
+
+function editReminder(id) {
+  const r = state.reminders.find(x => x['ID'] === id);
+  if (r) addReminderModal(r);
+}
+
+// ─── SAVE MODAL ──────────────────────────────────────────────────────────────
+async function saveModal() {
+  const btn = document.getElementById('modal-save');
+  btn.textContent = 'שומר...'; btn.disabled = true;
+  try {
+    const t = state.modalType;
+    if (t === 'client') await saveClient();
+    else if (t === 'deal') await saveDeal();
+    else if (t === 'quote') await saveQuote();
+    else if (t === 'reminder') await saveReminder();
+    document.getElementById('modal-overlay').classList.remove('open');
+    await loadAll();
+    showToast('נשמר בהצלחה ✓', 'success');
+  } catch(e) {
+    showToast('שגיאה: ' + e.message, 'error');
+    btn.textContent = 'שמור'; btn.disabled = false;
+  }
+}
+
+function g(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+async function saveClient() {
+  if (!g('f-name').trim()) throw new Error('שם חובה');
+  const data = { name:g('f-name'), company:g('f-company'), phone:g('f-phone'), email:g('f-email'), type:g('f-type'), address:g('f-address'), notes:g('f-notes') };
+  if (state.editingId) { data.action = 'updateClient'; data.id = state.editingId; }
+  else data.action = 'addClient';
+  return api(data);
+}
+
+async function saveDeal() {
+  if (!g('f-name').trim()) throw new Error('שם העסקה חובה');
+  const data = { name:g('f-name'), clientId:g('f-client'), stage:g('f-stage'), value:g('f-value'), closeDate:g('f-close'), notes:g('f-notes') };
+  if (state.editingId) { data.action = 'updateDeal'; data.id = state.editingId; }
+  else data.action = 'addDeal';
+  return api(data);
+}
+
+async function saveQuote() {
+  if (!g('f-client')) throw new Error('יש לבחור לקוח');
+  if (!g('f-amount')) throw new Error('יש להזין סכום');
+  const data = { clientId:g('f-client'), amount:g('f-amount'), vat:g('f-vat'), status:g('f-status'), notes:g('f-notes') };
+  if (state.editingId) { data.action = 'updateQuote'; data.id = state.editingId; }
+  else data.action = 'addQuote';
+  return api(data);
+}
+
+async function saveReminder() {
+  if (!g('f-subject').trim()) throw new Error('נושא חובה');
+  if (!g('f-date')) throw new Error('תאריך חובה');
+  // Convert ISO date to he-IL format for storage
+  const dateVal = g('f-date');
+  const [y,m,d] = dateVal.split('-');
+  const heDate = `${d}/${m}/${y}`;
+  const data = { subject:g('f-subject'), clientId:g('f-client'), date:heDate, time:g('f-time'), notes:g('f-notes') };
+  if (state.editingId) { data.action = 'updateReminder'; data.id = state.editingId; data.done = false; }
+  else data.action = 'addReminder';
+  return api(data);
+}
+
+async function toggleReminder(id) {
+  const r = state.reminders.find(x => x['ID'] === id);
+  if (!r) return;
+  const done = !(r['הושלם'] === true || r['הושלם'] === 'true');
+  try {
+    await api({ action: 'updateReminder', id, clientId: r['לקוח ID'], dealId: r['עסקה ID']||'', date: r['תאריך'], time: r['שעה']||'', subject: r['נושא'], done, notes: r['הערות']||'' });
+    r['הושלם'] = done;
+    renderReminders(); updateBadges(); renderDashboard();
+    showToast(done ? 'סומן כהושלם ✓' : 'סומן כפתוח', 'success');
+  } catch(e) { showToast('שגיאה', 'error'); }
+}
+
+// ─── DELETE ──────────────────────────────────────────────────────────────────
+async function deleteItem(type, id) {
+  if (!confirm('בטוח שברצונך למחוק?')) return;
+  const actions = { client:'deleteClient', deal:'deleteDeal', reminder:'deleteReminder' };
+  try {
+    await api({ action: actions[type], id });
+    await loadAll();
+    showToast('נמחק', 'success');
+  } catch(e) { showToast('שגיאה במחיקה', 'error'); }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function getClientName(id) {
+  const c = state.clients.find(x => x['ID'] === id);
+  return c ? c['שם'] : id || '—';
+}
+
+function initials(name) {
+  if (!name) return '?';
+  return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+
+function fmtMoney(v) {
+  const n = parseFloat(v) || 0;
+  if (!n) return '—';
+  return '₪' + n.toLocaleString('he-IL', { maximumFractionDigits: 0 });
+}
+
+function isOverdue(dateStr) {
+  if (!dateStr) return false;
+  const parts = String(dateStr).split('/');
+  if (parts.length !== 3) return false;
+  const d = new Date(parts[2], parts[1]-1, parts[0]);
+  const today = new Date(); today.setHours(0,0,0,0);
+  return d < today;
+}
+
+function todayISO() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+function stageBadge(stage) {
+  const map = {
+    'ליד':'badge-gray','פגישה':'badge-blue','הצעת מחיר':'badge-amber',
+    'משא ומתן':'badge-purple','סגור-זכה':'badge-green','סגור-הפסיד':'badge-red'
+  };
+  return `<span class="badge ${map[stage]||'badge-gray'}">${stage||'—'}</span>`;
+}
+
+function quoteStatusBadge(s) {
+  const map = { 'טיוטה':'badge-gray','נשלחה':'badge-blue','אושרה':'badge-green','נדחתה':'badge-red','פג תוקף':'badge-amber' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${s||'—'}</span>`;
+}
+
+function typeBadge(t) {
+  const map = { 'אינטגרטור AV':'badge-blue','מוסד / רשות':'badge-purple','יזם / קבלן':'badge-amber','ספק':'badge-gray' };
+  return `<span class="badge ${map[t]||'badge-gray'}">${t||'כללי'}</span>`;
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+<script>
+// ─── AI IMPORT ───────────────────────────────────────────────────────────────
+
+function openImportModal() {
+  state.modalType = 'import';
+  state.editingId = null;
+  document.getElementById('modal-title').textContent = '📄 ייבוא הצעת מחיר אוטומטי';
+  document.getElementById('modal-body').innerHTML = `
+    <div id="import-step-upload">
+      <div style="border:2px dashed var(--border2); border-radius:14px; padding:40px 20px; text-align:center; cursor:pointer; transition:border-color 0.15s;"
+           id="drop-zone" onclick="document.getElementById('pdf-input').click()"
+           ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+           ondragleave="this.style.borderColor='var(--border2)'"
+           ondrop="handleDrop(event)">
+        <div style="font-size:48px; margin-bottom:12px;">📄</div>
+        <div style="font-size:15px; font-weight:600; color:var(--text); margin-bottom:6px;">גרור PDF לכאן</div>
+        <div style="font-size:13px; color:var(--text3);">או לחץ לבחירת קובץ</div>
+        <input type="file" id="pdf-input" accept=".pdf" style="display:none" onchange="handleFileSelect(this.files[0])">
+      </div>
+      <div style="margin-top:16px; padding:12px 16px; background:var(--surface2); border-radius:var(--radius); border:1px solid var(--border);">
+        <div style="font-size:12px; color:var(--text2); font-weight:600; margin-bottom:6px;">🆓 חיפוש אוטומטי בטקסט הקובץ, ללא AI וללא עלות:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          ${['שם לקוח','חברה','טלפון','מייל','סכום','תאריך'].map(t=>
+            `<span style="background:var(--accent-tint);color:var(--accent);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">${t}</span>`
+          ).join('')}
+        </div>
+        <div style="font-size:11px; color:var(--text3); margin-top:8px;">עובד הכי טוב על PDF עם טקסט ניתן לבחירה (לא סקאן/תמונה). כל שדה ניתן לתיקון ידני בשלב הבא.</div>
+      </div>
+    </div>
+
+    <div id="import-step-loading" style="display:none; text-align:center; padding:40px 20px;">
+      <div style="font-size:48px; margin-bottom:16px; animation:spin 2s linear infinite; display:inline-block">⚙️</div>
+      <div style="font-size:15px; font-weight:600; color:var(--text); margin-bottom:8px;" id="loading-text">מעלה קובץ...</div>
+      <div style="font-size:13px; color:var(--text3);">מחלץ נתונים מהטקסט שבקובץ</div>
+    </div>
+
+    <div id="import-step-review" style="display:none;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; padding:10px 14px; background:var(--green-tint); border-radius:var(--radius); border:1px solid var(--border);">
+        <span style="font-size:16px">✅</span>
+        <span style="font-size:13px; color:var(--green); font-weight:600">זוהו הנתונים הבאים — בדוק ואשר</span>
+      </div>
+      <div id="import-preview-content"></div>
+    </div>
+
+    <div id="import-step-error" style="display:none; text-align:center; padding:30px 20px;">
+      <div style="font-size:40px; margin-bottom:12px;">⚠️</div>
+      <div style="font-size:14px; color:var(--red); font-weight:600; margin-bottom:8px;" id="error-msg">שגיאה בניתוח</div>
+      <button class="btn btn-ghost" onclick="resetImport()">נסה שוב</button>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+    <button class="btn btn-primary" id="import-confirm-btn" style="display:none" onclick="confirmImport()">✓ ייבא ל-CRM</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').style.borderColor = 'var(--border2)';
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') handleFileSelect(file);
+  else showImportError('יש להעלות קובץ PDF בלבד');
+}
+
+function handleFileSelect(file) {
+  if (!file) return;
+  if (file.type !== 'application/pdf') { showImportError('יש להעלות קובץ PDF בלבד'); return; }
+  if (file.size > 10 * 1024 * 1024) { showImportError('הקובץ גדול מדי (מקסימום 10MB)'); return; }
+  setImportStep('loading');
+  document.getElementById('loading-text').textContent = 'קורא קובץ...';
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    await extractQuoteFromPdf(base64, file.name);
+  };
+  reader.readAsDataURL(file);
+}
+
+let importedData = null;
+let pdfjsReady = null;
+
+function loadPdfJs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = () => reject(new Error('טעינת ספריית קריאת PDF נכשלה (בדוק חיבור לאינטרנט)'));
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+
+async function extractPdfText(base64) {
+  const pdfjsLib = await loadPdfJs();
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+  let text = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+function parseQuoteText(text, filename) {
+  const phoneMatch = text.match(/0(?:5\d|[2-489])[-\s]?\d{3}[-\s]?\d{4}/);
+  const emailMatch = text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  const dateMatches = [...text.matchAll(/\b(\d{1,2})[./](\d{1,2})[./](\d{2,4})\b/g)];
+  const companyMatch = text.match(/([֐-׿\w\s]{2,30}(?:בע"מ|בעמ))/);
+  const nameAfterMatch = text.match(/(?:לכבוד|עבור|לידי)[:\s]+([^\n,0-9]{2,30})/);
+
+  // amounts: look for numbers near ₪ / ש"ח, or near total-like keywords
+  const amountMatches = [...text.matchAll(/(?:₪|ש"ח)\s?([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s?(?:₪|ש"ח)/g)]
+    .map(m => parseFloat((m[1] || m[2] || '').replace(/,/g, '')))
+    .filter(n => !isNaN(n) && n > 0);
+  const totalKeywordMatch = text.match(/(?:סה"כ לתשלום|סה"כ|לתשלום|סכום כולל)[^\d]{0,15}([\d,]+(?:\.\d+)?)/);
+  let totalAmount = totalKeywordMatch ? parseFloat(totalKeywordMatch[1].replace(/,/g, '')) : 0;
+  if (!totalAmount && amountMatches.length) totalAmount = Math.max(...amountMatches);
+
+  const hasVat = /מע"מ|מעמ/.test(text);
+  const quoteDate = dateMatches[0] ? `${dateMatches[0][1].padStart(2,'0')}/${dateMatches[0][2].padStart(2,'0')}/${dateMatches[0][3].length===2?'20'+dateMatches[0][3]:dateMatches[0][3]}` : null;
+  const validUntil = dateMatches[1] ? `${dateMatches[1][1].padStart(2,'0')}/${dateMatches[1][2].padStart(2,'0')}/${dateMatches[1][3].length===2?'20'+dateMatches[1][3]:dateMatches[1][3]}` : null;
+
+  const clientCompany = companyMatch ? companyMatch[1].trim() : null;
+  const clientName = (nameAfterMatch ? nameAfterMatch[1].trim() : null) || clientCompany || filename.replace(/\.pdf$/i, '');
+
+  const foundCount = [phoneMatch, emailMatch, totalAmount, quoteDate, clientCompany].filter(Boolean).length;
+  const confidence = foundCount >= 3 ? 'medium' : 'low';
+
+  const existing = state.clients.find(c =>
+    (emailMatch && c['מייל'] && c['מייל'].toLowerCase() === emailMatch[0].toLowerCase()) ||
+    (phoneMatch && c['טלפון'] && c['טלפון'].replace(/\D/g,'') === phoneMatch[0].replace(/\D/g,''))
+  );
+
+  return {
+    clientName,
+    clientCompany,
+    clientPhone: phoneMatch ? phoneMatch[0] : null,
+    clientEmail: emailMatch ? emailMatch[0] : null,
+    projectName: clientCompany ? `הצעת מחיר ל${clientCompany}` : `הצעת מחיר — ${filename.replace(/\.pdf$/i, '')}`,
+    totalAmount: totalAmount || 0,
+    hasVat,
+    quoteDate,
+    validUntil,
+    items: [],
+    notes: 'יובא אוטומטית מקובץ PDF (חילוץ תבניות, ללא AI) — מומלץ לבדוק את הנתונים',
+    existingClientId: existing ? existing['ID'] : null,
+    confidence
+  };
+}
+
+async function extractQuoteFromPdf(base64, filename) {
+  document.getElementById('loading-text').textContent = 'מחלץ נתונים מהקובץ...';
+  try {
+    const text = await extractPdfText(base64);
+    if (!text.trim()) throw new Error('לא נמצא טקסט ניתן לקריאה בקובץ (אולי מסמך סרוק/תמונה)');
+    importedData = parseQuoteText(text, filename);
+    showImportPreview(importedData);
+  } catch (err) {
+    showImportError('שגיאה בחילוץ: ' + err.message);
+  }
+}
+
+function showImportPreview(d) {
+  setImportStep('review');
+  const existingClient = d.existingClientId ? state.clients.find(c => c['ID'] === d.existingClientId) : null;
+  const confColor = d.confidence === 'high' ? 'var(--green)' : d.confidence === 'medium' ? 'var(--amber)' : 'var(--red)';
+  const confLabel = { high: 'ביטחון גבוה', medium: 'ביטחון בינוני', low: 'ביטחון נמוך' }[d.confidence] || '';
+
+  const hasItems = d.items && d.items.length > 0 && d.items.some(i => i.description);
+  const totalCalc = hasItems
+    ? d.items.reduce((s, i) => s + (parseFloat(i.total) || parseFloat(i.unitPrice) * parseFloat(i.qty) || 0), 0)
+    : parseFloat(d.totalAmount) || 0;
+
+  document.getElementById('import-preview-content').innerHTML = `
+    <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+      <span style="font-size:11px; color:${confColor}; background:var(--surface2); padding:3px 10px; border-radius:20px; border:1px solid ${confColor}33">
+        ${confLabel}
+      </span>
+    </div>
+
+    <!-- CLIENT SECTION -->
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px;">
+      <div style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">👤 לקוח</div>
+      ${existingClient ? `
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--green-tint); border-radius:var(--radius-sm); margin-bottom:10px;">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px; color:var(--green)">לקוח קיים: <strong>${existingClient['שם']}</strong></span>
+        </div>` : `
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--accent-tint); border-radius:var(--radius-sm); margin-bottom:10px;">
+          <span style="color:var(--accent)">+</span>
+          <span style="font-size:13px; color:var(--accent)">לקוח חדש יווצר אוטומטית</span>
+        </div>`}
+      <div class="form-grid">
+        <div class="form-group"><label>שם</label><input id="imp-clientName" value="${d.clientName || ''}" placeholder="שם לקוח"></div>
+        <div class="form-group"><label>חברה</label><input id="imp-clientCompany" value="${d.clientCompany || ''}" placeholder="שם חברה"></div>
+        <div class="form-group"><label>טלפון</label><input id="imp-clientPhone" value="${d.clientPhone || ''}" placeholder="050-0000000"></div>
+        <div class="form-group"><label>מייל</label><input id="imp-clientEmail" value="${d.clientEmail || ''}" placeholder="מייל"></div>
+      </div>
+    </div>
+
+    <!-- PROJECT SECTION -->
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px;">
+      <div style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">🎯 פרויקט והצעה</div>
+      <div class="form-grid">
+        <div class="form-group span2"><label>שם הפרויקט / עסקה</label><input id="imp-projectName" value="${d.projectName || ''}" placeholder="תיאור הפרויקט"></div>
+        <div class="form-group"><label>סכום (לפני מע"מ)</label><input id="imp-amount" type="number" value="${totalCalc || d.totalAmount || ''}"></div>
+        <div class="form-group"><label>מע"מ</label>
+          <select id="imp-vat">
+            <option value="true" ${d.hasVat !== false ? 'selected' : ''}>כולל מע"מ 18%</option>
+            <option value="false" ${d.hasVat === false ? 'selected' : ''}>ללא מע"מ</option>
+          </select>
+        </div>
+        <div class="form-group"><label>תאריך הצעה</label><input id="imp-date" value="${d.quoteDate || ''}" placeholder="DD/MM/YYYY"></div>
+        <div class="form-group"><label>תוקף עד</label><input id="imp-valid" value="${d.validUntil || ''}" placeholder="DD/MM/YYYY"></div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    ${hasItems ? `
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px;">
+      <div style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">📋 פריטים שזוהו (${d.items.length})</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; font-size:12px; border-collapse:collapse;">
+          <thead><tr>
+            <th style="text-align:right; padding:6px 8px; color:var(--text3); border-bottom:1px solid var(--border)">תיאור</th>
+            <th style="text-align:right; padding:6px 8px; color:var(--text3); border-bottom:1px solid var(--border); white-space:nowrap">כמות</th>
+            <th style="text-align:right; padding:6px 8px; color:var(--text3); border-bottom:1px solid var(--border); white-space:nowrap">מחיר יחידה</th>
+            <th style="text-align:right; padding:6px 8px; color:var(--text3); border-bottom:1px solid var(--border); white-space:nowrap">סה"כ</th>
+          </tr></thead>
+          <tbody>
+            ${d.items.filter(i=>i.description).map(i => `
+              <tr>
+                <td style="padding:6px 8px; border-bottom:1px solid var(--border)">${i.description}</td>
+                <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:left">${i.qty || 1}</td>
+                <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:left">${i.unitPrice ? '₪' + Number(i.unitPrice).toLocaleString('he-IL') : '—'}</td>
+                <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:left; color:var(--green)">${i.total ? '₪' + Number(i.total).toLocaleString('he-IL') : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ''}
+
+    <!-- NOTES -->
+    ${d.notes ? `
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px;">
+      <div style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">📝 הערות שזוהו</div>
+      <div style="font-size:12px; color:var(--text2); line-height:1.6">${d.notes}</div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('import-confirm-btn').style.display = '';
+}
+
+function showImportError(msg) {
+  setImportStep('error');
+  document.getElementById('error-msg').textContent = msg;
+}
+
+function resetImport() {
+  setImportStep('upload');
+  document.getElementById('import-confirm-btn').style.display = 'none';
+}
+
+function setImportStep(step) {
+  ['upload','loading','review','error'].forEach(s => {
+    const el = document.getElementById('import-step-' + s);
+    if (el) el.style.display = s === step ? '' : 'none';
+  });
+}
+
+async function confirmImport() {
+  const btn = document.getElementById('import-confirm-btn');
+  btn.textContent = 'מייבא...'; btn.disabled = true;
+
+  try {
+    const clientName = document.getElementById('imp-clientName').value.trim();
+    const projectName = document.getElementById('imp-projectName').value.trim();
+    const amount = document.getElementById('imp-amount').value;
+    const vat = document.getElementById('imp-vat').value;
+    const notes = document.getElementById('imp-date').value
+      ? `תאריך הצעה: ${document.getElementById('imp-date').value}${document.getElementById('imp-valid').value ? ' | תוקף: ' + document.getElementById('imp-valid').value : ''}`
+      : '';
+
+    if (!clientName) throw new Error('חסר שם לקוח');
+    if (!projectName) throw new Error('חסר שם פרויקט');
+
+    // 1. Create or use existing client
+    let clientId = importedData.existingClientId || null;
+    if (!clientId) {
+      const clientRes = await api({
+        action: 'addClient',
+        name: clientName,
+        company: document.getElementById('imp-clientCompany').value || '',
+        phone: document.getElementById('imp-clientPhone').value || '',
+        email: document.getElementById('imp-clientEmail').value || '',
+        type: 'כללי',
+        notes: ''
+      });
+      clientId = clientRes.id;
+    }
+
+    // 2. Create deal
+    const dealRes = await api({
+      action: 'addDeal',
+      name: projectName,
+      clientId,
+      stage: 'הצעת מחיר',
+      value: amount || '0',
+      notes: notes
+    });
+
+    // 3. Create quote
+    const itemsSummary = importedData.items && importedData.items.length
+      ? `פריטים: ${importedData.items.filter(i=>i.description).map(i=>i.description).join(', ')}`
+      : '';
+    await api({
+      action: 'addQuote',
+      clientId,
+      dealId: dealRes.id || '',
+      amount: amount || '0',
+      vat,
+      status: 'טיוטה',
+      notes: [notes, itemsSummary].filter(Boolean).join(' | ')
+    });
+
+    document.getElementById('modal-overlay').classList.remove('open');
+    await loadAll();
+    showToast(`✓ יובא בהצלחה! לקוח: ${clientName} | עסקה: ${projectName}`, 'success');
+    goTo('quotes');
+  } catch(err) {
+    showToast('שגיאה בייבוא: ' + err.message, 'error');
+    btn.textContent = '✓ ייבא ל-CRM'; btn.disabled = false;
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+// If a URL is already saved (from a previous connection), load data immediately.
+// Otherwise the connect screen (shown by default via CSS) waits for the user to connect.
+if (API_URL) {
+  loadAll();
+} else {
+  setSyncStatus('error');
+}
+</script>
+</body>
+</html>
